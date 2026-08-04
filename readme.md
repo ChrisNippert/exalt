@@ -2,6 +2,8 @@
 
 A single-file checklist for narrowing down EXALT's HQ in *XCOM: Enemy Within*.
 
+Hosted here for convenience: https://chrisnippert.github.io/exalt/
+
 ![alt text](image.png)
 
 ## Use it
