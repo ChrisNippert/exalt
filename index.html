@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where is the EXALT base?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#080d12;
+    --hull:#101a22;
+    --hull-lit:#16242e;
+    --line:#243a47;
+    --signal:#41d6e8;
+    --confirm:#f0b429;
+    --burn:#c8483c;
+    --text:#cadae3;
+    --dim:#6d8896;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(circle at 20% -10%, #133041 0%, transparent 55%),
+      var(--void);
+    color:var(--text);
+    font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:14px;
+    line-height:1.5;
+    min-height:100vh;
+    padding:28px 20px 64px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+
+  /* header */
+  header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:26px}
+  .eyebrow{
+    font-family:"Barlow Condensed",Impact,sans-serif;
+    letter-spacing:.28em;text-transform:uppercase;
+    color:var(--signal);font-size:12px;font-weight:600;
+  }
+  h1{
+    font-family:"Barlow Condensed",Impact,sans-serif;
+    font-weight:700;text-transform:uppercase;letter-spacing:.02em;
+    font-size:clamp(34px,7vw,62px);line-height:.95;margin:4px 0 0;
+    color:#eaf4f8;
+  }
+  h1 em{font-style:normal;color:var(--signal)}
+
+  /* readout */
+  .readout{
+    display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+    background:var(--hull);border:1px solid var(--line);border-left:3px solid var(--signal);
+    padding:14px 18px;margin-bottom:26px;
+  }
+  .count{
+    font-family:"Barlow Condensed",Impact,sans-serif;font-size:52px;font-weight:700;
+    line-height:1;color:var(--signal);min-width:52px;
+  }
+  .readout.solved{border-left-color:var(--confirm)}
+  .readout.solved .count{color:var(--confirm)}
+  .readout.impossible{border-left-color:var(--burn)}
+  .readout.impossible .count{color:var(--burn)}
+  .readout-label{font-family:"Barlow Condensed",Impact,sans-serif;text-transform:uppercase;letter-spacing:.18em;font-size:15px;color:var(--dim)}
+  .readout-note{font-size:12.5px;color:var(--dim);flex-basis:100%}
+  .readout.solved .readout-note{color:var(--confirm)}
+
+  .cols{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:start}
+  h2{
+    font-family:"Barlow Condensed",Impact,sans-serif;text-transform:uppercase;
+    letter-spacing:.2em;font-size:14px;color:var(--dim);font-weight:600;
+    margin:0 0 4px;
+  }
+  .sub{font-size:12px;color:var(--dim);margin:0 0 14px}
+
+  /* roster */
+  .continent{margin-bottom:16px}
+  .continent-head{
+    display:flex;align-items:center;gap:10px;margin-bottom:6px;
+  }
+  .continent-name{
+    font-family:"Barlow Condensed",Impact,sans-serif;text-transform:uppercase;
+    letter-spacing:.16em;font-size:13px;color:var(--signal);
+  }
+  .rule{flex:1;height:1px;background:var(--line)}
+  .cont-btn{
+    font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;
+    background:none;border:1px solid var(--line);color:var(--dim);
+    padding:2px 7px;cursor:pointer;text-transform:uppercase;
+  }
+  .cont-btn:hover{border-color:var(--burn);color:var(--burn)}
+  .cont-btn.on{background:var(--burn);border-color:var(--burn);color:#0d0605}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:6px}
+  .nation{
+    position:relative;overflow:hidden;text-align:left;
+    background:var(--hull-lit);border:1px solid var(--line);
+    color:var(--text);padding:9px 11px;cursor:pointer;
+    font-family:"Barlow Condensed",Impact,sans-serif;
+    text-transform:uppercase;letter-spacing:.08em;font-size:16px;font-weight:500;
+    transition:background .12s,border-color .12s,opacity .12s;
+  }
+  .nation:hover{border-color:var(--signal)}
+  .nation .why{
+    display:block;font-family:"IBM Plex Mono",monospace;
+    font-size:9.5px;letter-spacing:0;text-transform:none;color:var(--dim);
+    margin-top:1px;min-height:14px;
+  }
+  .nation.out{opacity:.42;border-color:#2a1a19;background:#150e0e;color:var(--burn)}
+  .nation.out::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(to bottom right,transparent calc(50% - .5px),var(--burn) 50%,transparent calc(50% + .5px));
+    opacity:.5;
+  }
+  .nation.out .why{color:#8a4a43}
+  .nation.last{
+    border-color:var(--confirm);background:#241c07;color:var(--confirm);opacity:1;
+    box-shadow:0 0 0 1px var(--confirm), 0 0 22px -6px var(--confirm);
+  }
+  .nation.last .why{color:var(--confirm)}
+
+  /* clues */
+  .clue{
+    display:flex;gap:11px;align-items:flex-start;
+    border:1px solid var(--line);border-left:2px solid var(--line);
+    background:var(--hull);padding:10px 12px;margin-bottom:6px;cursor:pointer;
+    transition:border-color .12s,background .12s;
+  }
+  .clue:hover{border-color:var(--signal)}
+  .clue.on{border-left-color:var(--signal);background:var(--hull-lit)}
+  .box{
+    flex:0 0 15px;height:15px;margin-top:3px;border:1px solid var(--dim);
+    display:grid;place-items:center;font-size:11px;color:var(--void);line-height:1;
+  }
+  .clue.on .box{background:var(--signal);border-color:var(--signal)}
+  .clue.on .box::after{content:"\2715";font-weight:700}
+  .clue-text{font-size:13px}
+  .clue-kills{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+  .clue.on .clue-kills{color:#8a4a43}
+
+  .warn{
+    border:1px solid #3a2a18;background:#1a1207;color:#c99a3f;
+    padding:11px 13px;font-size:11.5px;margin-top:22px;line-height:1.55;
+  }
+  .warn b{color:var(--confirm);font-weight:500}
+
+  footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .reset{
+    background:none;border:1px solid var(--line);color:var(--dim);
+    font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;padding:7px 14px;cursor:pointer;
+  }
+  .reset:hover{border-color:var(--burn);color:var(--burn)}
+  .credit{font-size:11px;color:var(--dim)}
+  .credit a{color:var(--dim)}
+  button:focus-visible,.clue:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  @media (max-width:860px){.cols{grid-template-columns:1fr;gap:28px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">XCOM: Enemy Within &middot; Covert Ops Intel</div>
+    <h1>Where is the <em>EXALT</em> base?</h1>
+  </header>
+
+  <div class="readout" id="readout">
+    <span class="count" id="count">16</span>
+    <span class="readout-label" id="label">nations still suspect</span>
+    <span class="readout-note" id="note">Tick off intel as covert operations bring it in. Click any nation to rule it out by name.</span>
+  </div>
+
+  <div class="cols">
+    <section>
+      <h2>Suspect roster</h2>
+      <p class="sub">Click a nation to rule it out (that's the "not in [country]" clue). Use the continent button for "not in [continent]".</p>
+      <div id="roster"></div>
+    </section>
+
+    <section>
+      <h2>General intel</h2>
+      <p class="sub">The clues that don't name a place outright.</p>
+      <div id="clues"></div>
+
+      <div class="warn">
+        <b>Before you raid:</b> three clues is the minimum the game lets you act on, not enough to be sure. Accuse a Council nation wrongly and it leaves the Council on the spot; accuse a former member and the whole continent's panic spikes.
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <button class="reset" id="reset">Clear all intel</button>
+    <span class="credit">Clue data from the <a href="https://xcom.fandom.com/wiki/EXALT_Intel">XCOM Wiki</a>.</span>
+  </footer>
+</div>
+
+<script>
+const NATIONS = [
+  {id:'usa', name:'United States', cont:'North America'},
+  {id:'can', name:'Canada', cont:'North America'},
+  {id:'mex', name:'Mexico', cont:'North America'},
+  {id:'bra', name:'Brazil', cont:'South America'},
+  {id:'arg', name:'Argentina', cont:'South America'},
+  {id:'uk',  name:'United Kingdom', cont:'Europe'},
+  {id:'fra', name:'France', cont:'Europe'},
+  {id:'ger', name:'Germany', cont:'Europe'},
+  {id:'rus', name:'Russia', cont:'Europe'},
+  {id:'egy', name:'Egypt', cont:'Africa'},
+  {id:'nga', name:'Nigeria', cont:'Africa'},
+  {id:'zaf', name:'South Africa', cont:'Africa'},
+  {id:'chn', name:'China', cont:'Asia'},
+  {id:'ind', name:'India', cont:'Asia'},
+  {id:'jpn', name:'Japan', cont:'Asia'},
+  {id:'aus', name:'Australia', cont:'Asia'}
+];
+
+const CLUES = [
+  {id:'eng',  text:'Not in an English speaking country.', kills:['usa','can','uk','aus']},
+  {id:'isl',  text:'Not in an island country.',           kills:['uk','aus'], note:'Japan somehow survives this one.'},
+  {id:'cold', text:'Not in one of the two Cold War superpowers.', kills:['usa','rus']},
+  {id:'civ',  text:'In a country you can play as in Civilization V.', kills:['can','arg','zaf','nga','aus']},
+  {id:'atl',  text:'East of the Atlantic Ocean.',         kills:['usa','can','mex','bra','arg']},
+  {id:'arc',  text:'Not in a country with territory in the Arctic Circle.', kills:['usa','can','rus']},
+  {id:'pop',  text:'Not in one of the world\u2019s 5 most populous countries.', kills:['chn','ind','usa','bra']}
+];
+
+const CONTINENTS = [...new Set(NATIONS.map(n => n.cont))];
+const byId = Object.fromEntries(NATIONS.map(n => [n.id, n]));
+
+const state = { clues:new Set(), manual:new Set(), conts:new Set() };
+
+const rosterEl = document.getElementById('roster');
+const cluesEl  = document.getElementById('clues');
+
+CONTINENTS.forEach(c => {
+  const wrap = document.createElement('div');
+  wrap.className = 'continent';
+  wrap.innerHTML =
+    '<div class="continent-head">' +
+      '<span class="continent-name">' + c + '</span>' +
+      '<span class="rule"></span>' +
+      '<button class="cont-btn" data-cont="' + c + '">not here</button>' +
+    '</div><div class="grid"></div>';
+  const grid = wrap.querySelector('.grid');
+  NATIONS.filter(n => n.cont === c).forEach(n => {
+    const b = document.createElement('button');
+    b.className = 'nation';
+    b.dataset.id = n.id;
+    b.innerHTML = n.name + '<span class="why"></span>';
+    grid.appendChild(b);
+  });
+  rosterEl.appendChild(wrap);
+});
+
+CLUES.forEach(c => {
+  const names = c.kills.map(k => byId[k].name).join(', ');
+  const d = document.createElement('div');
+  d.className = 'clue';
+  d.tabIndex = 0;
+  d.dataset.id = c.id;
+  d.innerHTML = '<span class="box"></span><span class="clue-text">' + c.text +
+    '<span class="clue-kills">Rules out: ' + names + (c.note ? ' \u2014 ' + c.note : '') + '</span></span>';
+  cluesEl.appendChild(d);
+});
+
+function reasons(id){
+  const out = [];
+  if (state.manual.has(id)) out.push('ruled out by name');
+  if (state.conts.has(byId[id].cont)) out.push('continent cleared');
+  CLUES.forEach(c => { if (state.clues.has(c.id) && c.kills.includes(id)) out.push(c.id); });
+  return out;
+}
+
+function render(){
+  const alive = [];
+  NATIONS.forEach(n => {
+    const r = reasons(n.id);
+    if (!r.length) alive.push(n);
+  });
+
+  document.querySelectorAll('.nation').forEach(b => {
+    const r = reasons(b.dataset.id);
+    const dead = r.length > 0;
+    b.classList.toggle('out', dead);
+    b.classList.toggle('last', !dead && alive.length === 1);
+    const why = b.querySelector('.why');
+    if (dead) why.textContent = 'cleared \u00d7' + r.length;
+    else if (alive.length === 1) why.textContent = 'raid this one';
+    else why.textContent = '';
+  });
+
+  document.querySelectorAll('.clue').forEach(d => d.classList.toggle('on', state.clues.has(d.dataset.id)));
+  document.querySelectorAll('.cont-btn').forEach(b => b.classList.toggle('on', state.conts.has(b.dataset.cont)));
+
+  const readout = document.getElementById('readout');
+  const count = document.getElementById('count');
+  const label = document.getElementById('label');
+  const note  = document.getElementById('note');
+  readout.classList.toggle('solved', alive.length === 1);
+  readout.classList.toggle('impossible', alive.length === 0);
+  count.textContent = alive.length;
+
+  if (alive.length === 1){
+    label.textContent = 'EXALT HQ: ' + alive[0].name;
+    note.textContent = 'One nation left standing. Launch the base raid.';
+  } else if (alive.length === 0){
+    label.textContent = 'no nations left';
+    note.textContent = 'Something has been ruled out twice over \u2014 check your intel and untick a clue.';
+  } else {
+    label.textContent = alive.length === 16 ? 'nations still suspect' : 'nations still suspect: ' + alive.map(n => n.name).join(', ');
+    note.textContent = 'Tick off intel as covert operations bring it in. Click any nation to rule it out by name.';
+  }
+}
+
+function toggle(set, key){ set.has(key) ? set.delete(key) : set.add(key); render(); }
+
+rosterEl.addEventListener('click', e => {
+  const nation = e.target.closest('.nation');
+  if (nation) return toggle(state.manual, nation.dataset.id);
+  const cont = e.target.closest('.cont-btn');
+  if (cont) return toggle(state.conts, cont.dataset.cont);
+});
+
+cluesEl.addEventListener('click', e => {
+  const c = e.target.closest('.clue');
+  if (c) toggle(state.clues, c.dataset.id);
+});
+cluesEl.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const c = e.target.closest('.clue');
+  if (c){ e.preventDefault(); toggle(state.clues, c.dataset.id); }
+});
+
+document.getElementById('reset').addEventListener('click', () => {
+  state.clues.clear(); state.manual.clear(); state.conts.clear(); render();
+});
+
+render();
+</script>
+</body>
+</html>
